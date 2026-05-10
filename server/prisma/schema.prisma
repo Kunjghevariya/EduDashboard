@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(STUDENT)
+
+  quizAttempts QuizAttempt[]
+
+  createdAt    DateTime @default(now())
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  thumbnail   String
+  category    String
+
+  lessons     Lesson[]
+  quizzes     Quiz[]
+
+  createdAt   DateTime @default(now())
+}
+
+model Lesson {
+  id          Int      @id @default(autoincrement())
+  title       String
+  completed   Boolean  @default(false)
+
+  courseId    Int
+  course      Course   @relation(fields: [courseId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model Quiz {
+  id          Int      @id @default(autoincrement())
+  title       String
+  duration    Int
+
+  courseId    Int
+  course      Course   @relation(fields: [courseId], references: [id])
+
+  questions   Question[]
+  attempts    QuizAttempt[]
+
+  createdAt   DateTime @default(now())
+}
+
+model Question {
+  id            Int      @id @default(autoincrement())
+  question      String
+
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+
+  correctAnswer String
+
+  quizId        Int
+  quiz           Quiz @relation(fields: [quizId], references: [id])
+}
+
+model QuizAttempt {
+  id         Int      @id @default(autoincrement())
+
+  score      Int
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+
+  quizId     Int
+  quiz       Quiz     @relation(fields: [quizId], references: [id])
+
+  createdAt  DateTime @default(now())
+}
