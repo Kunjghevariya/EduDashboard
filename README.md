@@ -51,29 +51,6 @@ This project follows the assignment brief in [KUNJ GHEVARIYA assign.pdf](/Users/
 - filter quizzes by difficulty and date
 - leaderboard
 
-## Project Structure
-
-```text
-student-dashboard copy/
-├── README.md
-├── frontend/
-│   ├── .env
-│   ├── .env.example
-│   ├── .env.production.example
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-├── server/
-│   ├── .env
-│   ├── .env.example
-│   ├── package.json
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   ├── schema.sql
-│   │   └── seed.js
-│   └── src/
-└── tmp/
-```
 
 ## Environment Variables
 
