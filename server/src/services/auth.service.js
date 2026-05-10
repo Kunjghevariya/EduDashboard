@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 
 import prisma from "../config/db.js";
 import { generateToken } from "../utils/jwt.js";
+import { sanitizeUser } from "../utils/serializeUser.js";
 
 export const registerUser = async (body) => {
   const { name, email, password } = body;
@@ -30,7 +31,7 @@ export const registerUser = async (body) => {
   });
 
   return {
-    user,
+    user: sanitizeUser(user),
     token,
   };
 };

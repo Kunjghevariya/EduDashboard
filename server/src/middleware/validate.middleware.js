@@ -1,12 +1,15 @@
 export const validate = (schema) => (req, res, next) => {
-  try {
-    schema.parse(req.body);
+  const result = schema.safeParse(req.body);
 
-    next();
-  } catch (error) {
+  if (!result.success) {
     return res.status(400).json({
       success: false,
-      message: error.errors,
+      message: "Validation failed",
+      details: result.error.issues,
     });
   }
+
+  req.body = result.data;
+
+  next();
 };

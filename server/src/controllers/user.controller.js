@@ -1,6 +1,8 @@
 import prisma from "../config/db.js";
 import bcrypt from "bcryptjs";
 import { sendResponse } from "../utils/response.js";
+import { sanitizeUser } from "../utils/serializeUser.js";
+import { createHttpError } from "../utils/httpError.js";
 
 export const getProfile = async (
   req,
@@ -39,13 +41,45 @@ export const getAllUsers = async (
   next
 ) => {
   try {
+    const search = req.query.search
+      ?.toString()
+      .trim();
+    const role = req.query.role
+      ?.toString()
+      .trim();
+
     const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
+      where: {
+        ...(role
+          ? {
+              role,
+            }
+          : {}),
+        ...(search
+          ? {
+              OR: [
+                {
+                  name: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  email: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        teachingCourses: {
+          select: {
+            id: true,
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",
@@ -55,7 +89,11 @@ export const getAllUsers = async (
     sendResponse({
       res,
       message: "Users fetched successfully",
-      data: users,
+      data: users.map((user) => ({
+        ...sanitizeUser(user),
+        coursesCount:
+          user.teachingCourses?.length || 0,
+      })),
     });
   } catch (error) {
     next(error);
@@ -85,7 +123,7 @@ export const updateUserRole = async (
     sendResponse({
       res,
       message: "User role updated",
-      data: updatedUser,
+      data: sanitizeUser(updatedUser),
     });
   } catch (error) {
     next(error);
@@ -127,6 +165,16 @@ export const createUserByAdmin = async (
       role,
     } = req.body;
 
+    if (
+      role === "ADMIN" &&
+      req.path === "/teachers"
+    ) {
+      throw createHttpError(
+        400,
+        "Teacher creation endpoint only allows TEACHER role"
+      );
+    }
+
     const existingUser =
       await prisma.user.findUnique({
         where: {
@@ -149,15 +197,18 @@ export const createUserByAdmin = async (
         name,
         email,
         password: hashedPassword,
-        role,
+        role:
+          req.path === "/teachers"
+            ? "TEACHER"
+            : role,
       },
     });
 
     sendResponse({
       res,
       statusCode: 201,
-      message: `${role} created successfully`,
-      data: user,
+      message: `${user.role} created successfully`,
+      data: sanitizeUser(user),
     });
   } catch (error) {
     next(error);

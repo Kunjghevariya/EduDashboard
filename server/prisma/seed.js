@@ -49,6 +49,7 @@ async function main() {
           "https://images.unsplash.com/photo-1633356122544-f134324a6cee",
 
         category: "Frontend Development",
+        teacherId: teacher.id,
       },
     });
 
@@ -72,6 +73,7 @@ async function main() {
     data: {
       title: "React Basics Quiz",
       duration: 15,
+      difficulty: "BEGINNER",
       courseId: course.id,
     },
   });
@@ -106,6 +108,13 @@ async function main() {
         quizId: quiz.id,
       },
     ],
+  });
+
+  await prisma.lessonProgress.create({
+    data: {
+      userId: student.id,
+      lessonId: lesson1.id,
+    },
   });
 
   console.log(

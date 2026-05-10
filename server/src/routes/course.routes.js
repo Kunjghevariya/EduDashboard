@@ -11,6 +11,11 @@ import {
 import { protect } from "../middleware/auth.middleware.js";
 
 import { authorizeRoles } from "../middleware/role.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import {
+  createCourseSchema,
+  updateCourseSchema,
+} from "../validators/course.validator.js";
 
 const router = express.Router();
 
@@ -22,6 +27,7 @@ router.post(
   "/",
   protect,
   authorizeRoles("TEACHER", "ADMIN"),
+  validate(createCourseSchema),
   createCourse
 );
 
@@ -29,6 +35,7 @@ router.put(
   "/:id",
   protect,
   authorizeRoles("TEACHER", "ADMIN"),
+  validate(updateCourseSchema),
   updateCourse
 );
 

@@ -1,4 +1,8 @@
-const connectedUsers = new Map();
+import {
+  emitNotificationToUser,
+  registerUserSocket,
+  unregisterUserSocket,
+} from "../config/socket.js";
 
 const notificationSocket = (io) => {
   io.on("connection", (socket) => {
@@ -7,7 +11,7 @@ const notificationSocket = (io) => {
     );
 
     socket.on("register-user", (userId) => {
-      connectedUsers.set(userId, socket.id);
+      registerUserSocket(userId, socket.id);
 
       console.log(
         `User ${userId} registered`
@@ -17,17 +21,13 @@ const notificationSocket = (io) => {
     socket.on(
       "send-notification",
       ({ userId, message }) => {
-        const receiverSocketId =
-          connectedUsers.get(userId);
-
-        if (receiverSocketId) {
-          io.to(receiverSocketId).emit(
-            "receive-notification",
-            {
-              message,
-            }
-          );
-        }
+        emitNotificationToUser(userId, {
+          id: `manual-${Date.now()}`,
+          type: "live",
+          title: "Live update",
+          message,
+          timestamp: new Date().toISOString(),
+        });
       }
     );
 
@@ -36,15 +36,7 @@ const notificationSocket = (io) => {
         `User disconnected: ${socket.id}`
       );
 
-      for (const [
-        userId,
-        socketId,
-      ] of connectedUsers.entries()) {
-        if (socketId === socket.id) {
-          connectedUsers.delete(userId);
-          break;
-        }
-      }
+      unregisterUserSocket(socket.id);
     });
   });
 };

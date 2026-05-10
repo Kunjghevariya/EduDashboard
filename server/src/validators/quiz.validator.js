@@ -5,11 +5,22 @@ export const createQuizSchema = z.object({
     .string()
     .min(3, "Quiz title is required"),
 
-  duration: z
+  duration: z.coerce
     .number()
     .min(1, "Duration must be greater than 0"),
 
-  courseId: z.number(),
+  difficulty: z
+    .enum([
+      "BEGINNER",
+      "INTERMEDIATE",
+      "ADVANCED",
+    ])
+    .default("INTERMEDIATE"),
+
+  courseId: z.coerce
+    .number()
+    .int()
+    .positive("Course id is required"),
 
   questions: z
     .array(
@@ -21,15 +32,15 @@ export const createQuizSchema = z.object({
             "Question must contain minimum 5 characters"
           ),
 
-        optionA: z.string(),
+        optionA: z.string().min(1),
 
-        optionB: z.string(),
+        optionB: z.string().min(1),
 
-        optionC: z.string(),
+        optionC: z.string().min(1),
 
-        optionD: z.string(),
+        optionD: z.string().min(1),
 
-        correctAnswer: z.string(),
+        correctAnswer: z.string().min(1),
       })
     )
     .min(1, "At least one question is required"),

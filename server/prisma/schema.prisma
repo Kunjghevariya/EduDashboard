@@ -13,6 +13,12 @@ enum Role {
   ADMIN
 }
 
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
 model User {
   id           Int      @id @default(autoincrement())
   name         String
@@ -21,6 +27,8 @@ model User {
   role         Role     @default(STUDENT)
 
   quizAttempts QuizAttempt[]
+  teachingCourses Course[] @relation("TeacherCourses")
+  lessonProgress LessonProgress[]
 
   createdAt    DateTime @default(now())
 }
@@ -31,6 +39,8 @@ model Course {
   description String
   thumbnail   String
   category    String
+  teacherId   Int?
+  teacher     User?    @relation("TeacherCourses", fields: [teacherId], references: [id], onDelete: SetNull)
 
   lessons     Lesson[]
   quizzes     Quiz[]
@@ -44,7 +54,8 @@ model Lesson {
   completed   Boolean  @default(false)
 
   courseId    Int
-  course      Course   @relation(fields: [courseId], references: [id])
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
 
   createdAt   DateTime @default(now())
 }
@@ -53,9 +64,10 @@ model Quiz {
   id          Int      @id @default(autoincrement())
   title       String
   duration    Int
+  difficulty  Difficulty @default(INTERMEDIATE)
 
   courseId    Int
-  course      Course   @relation(fields: [courseId], references: [id])
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   questions   Question[]
   attempts    QuizAttempt[]
@@ -75,7 +87,7 @@ model Question {
   correctAnswer String
 
   quizId        Int
-  quiz           Quiz @relation(fields: [quizId], references: [id])
+  quiz           Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }
 
 model QuizAttempt {
@@ -84,10 +96,22 @@ model QuizAttempt {
   score      Int
 
   userId     Int
-  user       User     @relation(fields: [userId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   quizId     Int
-  quiz       Quiz     @relation(fields: [quizId], references: [id])
+  quiz       Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
   createdAt  DateTime @default(now())
+}
+
+model LessonProgress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  lessonId    Int
+  completedAt DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
 }

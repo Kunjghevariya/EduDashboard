@@ -6,6 +6,7 @@ import { registerUser } from "../services/auth.service.js";
 
 import { sendResponse } from "../utils/response.js";
 import { generateToken } from "../utils/jwt.js";
+import { sanitizeUser } from "../utils/serializeUser.js";
 
 export const register = async (
   req,
@@ -60,7 +61,7 @@ export const login = async (req, res, next) => {
       message: "Login successful",
       data: {
         token,
-        user,
+        user: sanitizeUser(user),
       },
     });
   } catch (error) {
